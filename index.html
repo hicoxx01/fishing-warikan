@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f4f7fb">
 <title>釣り遠征 割り勘計算</title>
 <style>
-:root{--bg:#f3f6fa;--card:#fff;--ink:#172033;--muted:#697586;--line:#e2e8f0;--blue:#2463eb;--blue2:#eaf1ff;--green:#087f5b;--red:#c2413b}
+:root{color-scheme:light;--bg:#f3f6fa;--card:#fff;--ink:#172033;--muted:#697586;--line:#e2e8f0;--blue:#2463eb;--blue2:#eaf1ff;--green:#087f5b;--red:#c2413b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.5}
 header{padding:24px 16px 18px;background:linear-gradient(135deg,#173b75,#2463eb);color:#fff}
 header .wrap,main{max-width:760px;margin:auto}h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#dbeafe;font-size:13px}
@@ -38,6 +38,24 @@ button.primary,button.secondary,button.danger{border:0;border-radius:10px;paddin
 .small{font-size:12px;color:var(--muted)}.empty{color:var(--muted);font-size:13px;padding:8px 0}
 .copymsg{font-size:12px;color:var(--green);min-height:18px;margin-top:7px}
 @media(max-width:420px){.grid2,.person-grid{grid-template-columns:1fr 1fr}.segment-top{grid-template-columns:1fr 1fr}.section-head{padding:14px}.content{padding:0 13px 14px}}
+
+@media(prefers-color-scheme:dark){
+:root{color-scheme:dark;--bg:#10151d;--card:#19212c;--ink:#e7edf5;--muted:#a0adbd;--line:#303b49;--blue:#83aaff;--blue2:#263b5c;--green:#5bd6a5;--red:#ff8d86}
+body{background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#111d31,#1d3760)}
+input,select{background:#111923;color:var(--ink);border-color:#3b4858}
+input::placeholder{color:#718096}
+input:focus,select:focus{outline-color:#587fca}
+.seg{background:#202b39;color:#d7e0eb;border-color:#3b4858}
+.seg.active{background:var(--blue2);border-color:var(--blue);color:#c5d8ff}
+.mode{background:#111923}
+.mode button{color:#a0adbd}
+.mode button.active{background:#263b5c;color:#c5d8ff}
+.secondary{background:#263241;color:#d7e0eb}
+.danger{background:#3c292c;color:var(--red)}
+.result{background:#141d28}
+.card{box-shadow:0 3px 12px #0003}
+}
 </style>
 </head>
 <body>
@@ -96,9 +114,11 @@ button.primary,button.secondary,button.danger{border:0;border-radius:10px;paddin
 <script>
 (()=>{
 const $=id=>document.getElementById(id), yen=n=>'¥'+Math.round(n||0).toLocaleString('ja-JP');
-let people=[{id:1,name:'A'},{id:2,name:'B'},{id:3,name:'C'},{id:4,name:'D'}],nextPerson=5,nextToll=1,fuelMode='auto',tolls=[{id:1,amount:'',payer:1,open:false,from:'',to:'',vehicle:'普通車',etc:'ETC',night:'昼間'}];
+let people=[{id:1,name:'A',advance:'',memo:''},{id:2,name:'B',advance:'',memo:''},{id:3,name:'C',advance:'',memo:''}],nextPerson=4,nextToll=1,fuelMode='auto',tolls=[{id:1,amount:'',payer:1,open:false,from:'',to:'',vehicle:'普通車',etc:'ETC',night:'昼間'}];
 const num=v=>{const n=Number(v);return Number.isFinite(n)&&n>0?n:0};
-const safeName=p=>p.name.trim()||'（名前未入力）';
+const yenNum=v=>Math.round(num(v));
+const letterName=n=>{let name='';while(n>0){n--;name=String.fromCharCode(65+n%26)+name;n=Math.floor(n/26)}return name};
+const safeName=p=>p.name.trim()||letterName(p.id);
 function options(selected){return people.map(p=>`<option value="${p.id}" ${String(p.id)===String(selected)?'selected':''}>${esc(safeName(p))}</option>`).join('')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function refreshPayers(){
@@ -106,7 +126,7 @@ function refreshPayers(){
 document.querySelectorAll('.toll-payer').forEach(el=>{const v=el.value;el.innerHTML=options(v);if(!people.some(p=>String(p.id)===el.value))el.value=people[0]?.id||''});
 }
 function renderPeople(){
-$('people').innerHTML=people.map(p=>`<div class="person" data-person="${p.id}"><div class="person-head"><span>参加者</span><input aria-label="参加者名" data-name="${p.id}" value="${esc(p.name)}" maxlength="20"></div><div class="person-grid"><div class="field"><label>その他立替金（円）</label><input type="number" min="0" step="1" data-advance="${p.id}" placeholder="例：1,000"></div><div class="field"><label>立替金の内容（任意）</label><input type="text" data-memo="${p.id}" placeholder="例：エサ代・駐車場代"></div></div>${people.length>1?`<button type="button" class="danger remove-person" data-remove="${p.id}" style="margin-top:9px">この参加者を削除</button>`:''}</div>`).join('');
+$('people').innerHTML=people.map(p=>`<div class="person" data-person="${p.id}"><div class="person-head"><span>参加者</span><input aria-label="参加者名" data-name="${p.id}" value="${esc(p.name)}" maxlength="20"></div><div class="person-grid"><div class="field"><label>その他立替金（円）</label><input type="number" min="0" step="1" data-advance="${p.id}" value="${esc(p.advance||'')}" placeholder="例：1,000"></div><div class="field"><label>立替金の内容（任意）</label><input type="text" data-memo="${p.id}" value="${esc(p.memo||'')}" placeholder="例：エサ代・駐車場代"></div></div>${people.length>1?`<button type="button" class="danger remove-person" data-remove="${p.id}" style="margin-top:9px">この参加者を削除</button>`:''}</div>`).join('');
 $('peopleCount').textContent=people.length+'人';refreshPayers();recalc();
 }
 function renderTolls(){
@@ -126,10 +146,10 @@ $('tollSegments').innerHTML=tolls.map((t,i)=>`<div class="segment-card" data-tol
 recalc();
 }
 function renderAll(){renderPeople();renderTolls()}
-function getAdvances(){return people.map(p=>({id:p.id,name:safeName(p),advance:num(document.querySelector(`[data-advance="${p.id}"]`)?.value)}))}
+function getAdvances(){return people.map(p=>({id:p.id,name:safeName(p),advance:yenNum(p.advance)}))}
 function recalc(){
 const fuel=fuelMode==='auto'?(num($('distance').value)/num($('efficiency').value)*num($('gasPrice').value)||0):num($('fuelManualAmount').value);
-const fuelCost=Math.round(fuel),tollCost=tolls.reduce((s,t)=>s+num(t.amount),0),adv=getAdvances();
+const fuelCost=Math.round(fuel),tollCost=tolls.reduce((s,t)=>s+yenNum(t.amount),0),adv=getAdvances();
 const other=adv.reduce((s,p)=>s+p.advance,0),total=fuelCost+tollCost+other;
 $('fuelTotalHead').textContent=yen(fuelCost);$('tollTotalHead').textContent=yen(tollCost);$('grandTotalHead').textContent='合計 '+yen(total);
 $('fuelTotal').textContent=yen(fuelCost);$('tollTotal').textContent=yen(tollCost);$('otherTotal').textContent=yen(other);$('grandTotal').textContent=yen(total);
@@ -138,6 +158,7 @@ if(people.length){const fp=Number($('fuelPayer').value);if(pay[fp]!==undefined)p
 tolls.forEach(t=>{if(pay[t.payer]!==undefined)pay[t.payer]+=num(t.amount)});
 adv.forEach(p=>pay[p.id]+=p.advance);
 const n=people.length,base=n?Math.floor(total/n):0,rem=n?total%n:0;
+$('shareTotal').textContent=yen(n?total/n:0);
 const sorted=[...people].sort((a,b)=>a.id-b.id);
 const shares={};sorted.forEach((p,i)=>shares[p.id]=base+(i<rem?1:0));
 const bal=sorted.map(p=>({id:p.id,name:safeName(p),net:pay[p.id]-shares[p.id],paid:pay[p.id],share:shares[p.id]}));
@@ -151,8 +172,15 @@ document.querySelectorAll('[data-fuel-mode]').forEach(b=>b.addEventListener('cli
 ['distance','efficiency','gasPrice','fuelManualAmount','refundMemo'].forEach(id=>$(id).addEventListener('input',recalc));
 $('fuelPayer').addEventListener('change',recalc);
 $('addToll').addEventListener('click',()=>{tolls.push({id:++nextToll,amount:'',payer:people[0]?.id||'',open:false,from:'',to:'',vehicle:'普通車',etc:'ETC',night:'昼間'});renderTolls()});
-$('addPerson').addEventListener('click',()=>{people.push({id:nextPerson,name:String.fromCharCode(64+nextPerson)});nextPerson++;renderPeople();renderTolls()});
-$('people').addEventListener('input',e=>{if(e.target.dataset.name){const p=people.find(x=>x.id===Number(e.target.dataset.name));if(p){p.name=e.target.value;refreshPayers();recalc()}}else if(e.target.dataset.advance||e.target.dataset.memo)recalc()});
+$('addPerson').addEventListener('click',()=>{people.push({id:nextPerson,name:letterName(nextPerson),advance:'',memo:''});nextPerson++;renderPeople();renderTolls()});
+$('people').addEventListener('input',e=>{
+if(e.target.dataset.name){const p=people.find(x=>x.id===Number(e.target.dataset.name));if(p){p.name=e.target.value;refreshPayers();recalc()}}
+else if(e.target.dataset.advance){const p=people.find(x=>x.id===Number(e.target.dataset.advance));if(p)p.advance=e.target.value;recalc()}
+else if(e.target.dataset.memo){const p=people.find(x=>x.id===Number(e.target.dataset.memo));if(p)p.memo=e.target.value;recalc()}
+});
+$('people').addEventListener('focusout',e=>{
+if(e.target.dataset.name){const p=people.find(x=>x.id===Number(e.target.dataset.name));if(p&&!p.name.trim()){p.name=letterName(p.id);e.target.value=p.name;refreshPayers();recalc()}}
+});
 $('people').addEventListener('click',e=>{const id=Number(e.target.dataset.remove);if(!id)return;people=people.filter(p=>p.id!==id);if(!people.some(p=>p.id===Number($('fuelPayer').value)))$('fuelPayer').value=people[0]?.id||'';tolls.forEach(t=>{if(t.payer===id)t.payer=people[0]?.id||''});renderPeople();renderTolls()});
 $('tollSegments').addEventListener('input',e=>{const id=Number(e.target.dataset.id),t=tolls.find(x=>x.id===id);if(!t)return;if(e.target.classList.contains('toll-amount'))t.amount=e.target.value;if(e.target.classList.contains('toll-from'))t.from=e.target.value;if(e.target.classList.contains('toll-to'))t.to=e.target.value;recalc()});
 $('tollSegments').addEventListener('change',e=>{if(e.target.classList.contains('toll-payer')){const t=tolls.find(x=>x.id===Number(e.target.dataset.id));if(t)t.payer=Number(e.target.value);recalc()}});
