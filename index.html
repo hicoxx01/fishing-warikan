@@ -1,465 +1,448 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="ja">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2575.7">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.0px Courier; -webkit-text-stroke: #000000}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.0px Courier; -webkit-text-stroke: #000000; min-height: 16.0px}
-    span.s1 {font-kerning: none}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>釣り割り勘計算</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#f3f6fb; --card:#fff; --input:#fff; --text:#263447;
+  --muted:#8492a5; --line:#e1e8f0; --blue:#3978d5;
+  --bluebg:#eaf2ff; --green:#16875c; --red:#d9534f;
+}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#10151d; --card:#19212c; --input:#111923;
+  --text:#e6edf7; --muted:#a0adbd; --line:#303b49;
+  --blue:#83aaff; --bluebg:#263b5c;
+  --green:#5bd6a5; --red:#ff8d86;
+}
+* {box-sizing:border-box}
+body {
+  margin:0; padding:16px; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.app {max-width:680px;margin:auto}
+header {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin:4px 0 18px;
+}
+h1 {font-size:22px;margin:0}
+h2 {font-size:16px;margin:0}
+h3 {font-size:14px;margin:0}
+button, input, select {font:inherit}
+button {
+  border:0;border-radius:9px;padding:10px 13px;
+  background:var(--blue);color:white;font-weight:600;cursor:pointer;
+}
+button.secondary {background:var(--bluebg);color:var(--blue)}
+button.danger {background:#fcebea;color:#b83c37}
+button.small {padding:7px 10px;font-size:13px}
+.theme-tools {display:flex;gap:5px}
+.theme-tools button {padding:7px 9px;font-size:12px}
+.card {
+  background:var(--card);border:1px solid var(--line);
+  border-radius:14px;margin-bottom:13px;overflow:hidden;
+}
+.section-head {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:15px;cursor:pointer;list-style:none;
+}
+.section-head::-webkit-details-marker {display:none}
+.section-head .left {display:flex;align-items:center;gap:10px}
+.section-head .total {font-size:13px;color:var(--muted)}
+.arrow {font-size:18px;transition:transform .2s}
+details[open] .arrow {transform:rotate(180deg)}
+.section-body {padding:0 15px 16px;border-top:1px solid var(--line)}
+.field {margin-top:13px}
+.field label {display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select {
+  width:100%;min-width:0;padding:11px 10px;
+  border:1px solid var(--line);border-radius:8px;
+  background:var(--input);color:var(--text);
+}
+input::placeholder {color:#aab4c1}
+.row {display:flex;gap:9px;align-items:center}
+.row > * {flex:1}
+.row .fit {flex:0 0 auto}
+.option-row {display:flex;gap:6px;flex-wrap:wrap}
+.option-row button {flex:1;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.option-row button.active {background:var(--bluebg);color:var(--blue);border-color:var(--blue)}
+.segment {
+  border:1px solid var(--line);border-radius:10px;
+  padding:12px;margin-top:12px;
+}
+.segment summary {cursor:pointer;font-weight:600;font-size:14px}
+.segment summary span {float:right;color:var(--muted);font-weight:400}
+.person,.advance {border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
+.person-top {display:flex;gap:8px;align-items:center}
+.person-top input {flex:1}
+.person-top button {flex:0 0 auto}
+.muted {font-size:12px;color:var(--muted)}
+.transfer {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;padding:11px 0;border-bottom:1px solid var(--line);
+}
+.transfer:last-child {border-bottom:0}
+.transfer-main {min-width:0;font-weight:600}
+.transfer-main small {display:block;color:var(--muted);font-weight:400;margin-top:3px}
+.paypay {flex:0 0 auto;background:#fff;color:#222;border:1px solid #ddd;padding:8px 10px;font-size:12px}
+.result-total {
+  background:var(--bluebg);border-radius:10px;padding:13px;margin-top:13px;
+}
+.result-total strong {font-size:20px;color:var(--blue)}
+.note {font-size:12px;color:var(--muted);line-height:1.6}
+.actions {display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.actions button {flex:1}
+hr {border:0;border-top:1px solid var(--line);margin:15px 0}
+@media(max-width:420px) {
+  body {padding:10px}
+  h1 {font-size:19px}
+  .section-head {padding:13px}
+  .section-body {padding:0 12px 14px}
+  .transfer-main {font-size:14px}
+  .paypay {padding:7px 8px}
+}
+</style>
 </head>
 <body>
-<p class="p1"><span class="s1">&lt;!DOCTYPE html&gt;</span></p>
-<p class="p1"><span class="s1">&lt;html lang="ja"&gt;</span></p>
-<p class="p1"><span class="s1">&lt;head&gt;</span></p>
-<p class="p1"><span class="s1">&lt;meta charset="UTF-8"&gt;</span></p>
-<p class="p1"><span class="s1">&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</span></p>
-<p class="p1"><span class="s1">&lt;meta name="theme-color" content="#ffffff"&gt;</span></p>
-<p class="p1"><span class="s1">&lt;title&gt;釣り割り勘計算&lt;/title&gt;</span></p>
-<p class="p1"><span class="s1">&lt;style&gt;</span></p>
-<p class="p1"><span class="s1">:root {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>color-scheme: light;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>--bg:#f3f6fb; --card:#fff; --input:#fff; --text:#263447;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>--muted:#8492a5; --line:#e1e8f0; --blue:#3978d5;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>--bluebg:#eaf2ff; --green:#16875c; --red:#d9534f;</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">:root[data-theme="dark"] {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>color-scheme:dark;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>--bg:#10151d; --card:#19212c; --input:#111923;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>--text:#e6edf7; --muted:#a0adbd; --line:#303b49;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>--blue:#83aaff; --bluebg:#263b5c;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>--green:#5bd6a5; --red:#ff8d86;</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">* {box-sizing:border-box}</span></p>
-<p class="p1"><span class="s1">body {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>margin:0; padding:16px; background:var(--bg); color:var(--text);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">.app {max-width:680px;margin:auto}</span></p>
-<p class="p1"><span class="s1">header {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>display:flex;align-items:center;justify-content:space-between;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>gap:10px;margin:4px 0 18px;</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">h1 {font-size:22px;margin:0}</span></p>
-<p class="p1"><span class="s1">h2 {font-size:16px;margin:0}</span></p>
-<p class="p1"><span class="s1">h3 {font-size:14px;margin:0}</span></p>
-<p class="p1"><span class="s1">button, input, select {font:inherit}</span></p>
-<p class="p1"><span class="s1">button {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>border:0;border-radius:9px;padding:10px 13px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>background:var(--blue);color:white;font-weight:600;cursor:pointer;</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">button.secondary {background:var(--bluebg);color:var(--blue)}</span></p>
-<p class="p1"><span class="s1">button.danger {background:#fcebea;color:#b83c37}</span></p>
-<p class="p1"><span class="s1">button.small {padding:7px 10px;font-size:13px}</span></p>
-<p class="p1"><span class="s1">.theme-tools {display:flex;gap:5px}</span></p>
-<p class="p1"><span class="s1">.theme-tools button {padding:7px 9px;font-size:12px}</span></p>
-<p class="p1"><span class="s1">.card {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>background:var(--card);border:1px solid var(--line);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>border-radius:14px;margin-bottom:13px;overflow:hidden;</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">.section-head {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>display:flex;align-items:center;justify-content:space-between;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>gap:10px;padding:15px;cursor:pointer;list-style:none;</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">.section-head::-webkit-details-marker {display:none}</span></p>
-<p class="p1"><span class="s1">.section-head .left {display:flex;align-items:center;gap:10px}</span></p>
-<p class="p1"><span class="s1">.section-head .total {font-size:13px;color:var(--muted)}</span></p>
-<p class="p1"><span class="s1">.arrow {font-size:18px;transition:transform .2s}</span></p>
-<p class="p1"><span class="s1">details[open] .arrow {transform:rotate(180deg)}</span></p>
-<p class="p1"><span class="s1">.section-body {padding:0 15px 16px;border-top:1px solid var(--line)}</span></p>
-<p class="p1"><span class="s1">.field {margin-top:13px}</span></p>
-<p class="p1"><span class="s1">.field label {display:block;font-size:13px;color:var(--muted);margin-bottom:6px}</span></p>
-<p class="p1"><span class="s1">input,select {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>width:100%;min-width:0;padding:11px 10px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>border:1px solid var(--line);border-radius:8px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>background:var(--input);color:var(--text);</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">input::placeholder {color:#aab4c1}</span></p>
-<p class="p1"><span class="s1">.row {display:flex;gap:9px;align-items:center}</span></p>
-<p class="p1"><span class="s1">.row &gt; * {flex:1}</span></p>
-<p class="p1"><span class="s1">.row .fit {flex:0 0 auto}</span></p>
-<p class="p1"><span class="s1">.option-row {display:flex;gap:6px;flex-wrap:wrap}</span></p>
-<p class="p1"><span class="s1">.option-row button {flex:1;background:var(--bg);color:var(--muted);border:1px solid var(--line)}</span></p>
-<p class="p1"><span class="s1">.option-row button.active {background:var(--bluebg);color:var(--blue);border-color:var(--blue)}</span></p>
-<p class="p1"><span class="s1">.segment {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>border:1px solid var(--line);border-radius:10px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>padding:12px;margin-top:12px;</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">.segment summary {cursor:pointer;font-weight:600;font-size:14px}</span></p>
-<p class="p1"><span class="s1">.segment summary span {float:right;color:var(--muted);font-weight:400}</span></p>
-<p class="p1"><span class="s1">.person,.advance {border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}</span></p>
-<p class="p1"><span class="s1">.person-top {display:flex;gap:8px;align-items:center}</span></p>
-<p class="p1"><span class="s1">.person-top input {flex:1}</span></p>
-<p class="p1"><span class="s1">.person-top button {flex:0 0 auto}</span></p>
-<p class="p1"><span class="s1">.muted {font-size:12px;color:var(--muted)}</span></p>
-<p class="p1"><span class="s1">.transfer {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>display:flex;align-items:center;justify-content:space-between;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>gap:8px;padding:11px 0;border-bottom:1px solid var(--line);</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">.transfer:last-child {border-bottom:0}</span></p>
-<p class="p1"><span class="s1">.transfer-main {min-width:0;font-weight:600}</span></p>
-<p class="p1"><span class="s1">.transfer-main small {display:block;color:var(--muted);font-weight:400;margin-top:3px}</span></p>
-<p class="p1"><span class="s1">.paypay {flex:0 0 auto;background:#fff;color:#222;border:1px solid #ddd;padding:8px 10px;font-size:12px}</span></p>
-<p class="p1"><span class="s1">.result-total {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>background:var(--bluebg);border-radius:10px;padding:13px;margin-top:13px;</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">.result-total strong {font-size:20px;color:var(--blue)}</span></p>
-<p class="p1"><span class="s1">.note {font-size:12px;color:var(--muted);line-height:1.6}</span></p>
-<p class="p1"><span class="s1">.actions {display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}</span></p>
-<p class="p1"><span class="s1">.actions button {flex:1}</span></p>
-<p class="p1"><span class="s1">hr {border:0;border-top:1px solid var(--line);margin:15px 0}</span></p>
-<p class="p1"><span class="s1">@media(max-width:420px) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>body {padding:10px}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>h1 {font-size:19px}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>.section-head {padding:13px}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>.section-body {padding:0 12px 14px}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>.transfer-main {font-size:14px}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>.paypay {padding:7px 8px}</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">&lt;/style&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/head&gt;</span></p>
-<p class="p1"><span class="s1">&lt;body&gt;</span></p>
-<p class="p1"><span class="s1">&lt;div class="app"&gt;</span></p>
-<p class="p1"><span class="s1">&lt;header&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;h1&gt;🎣 釣り割り勘計算&lt;/h1&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;div class="theme-tools"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;button class="secondary" id="themeAuto"&gt;自動&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;button class="secondary" id="themeLight"&gt;☀&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;button class="secondary" id="themeDark"&gt;☾&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/header&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">&lt;details class="card" id="fuelSection"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;summary class="section-head"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;span class="left"&gt;&lt;strong&gt;① 燃料代&lt;/strong&gt;&lt;span class="total" id="fuelHead"&gt;¥0&lt;/span&gt;&lt;/span&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;span class="arrow"&gt;⌃&lt;/span&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/summary&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;div class="section-body"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div class="option-row field"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;button type="button" class="active" data-fuel-mode="auto"&gt;自動計算&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;button type="button" data-fuel-mode="manual"&gt;金額を手入力&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div id="fuelAuto"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="row field"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div&gt;&lt;label&gt;走行距離（km）&lt;/label&gt;&lt;input id="distance" type="number" min="0" placeholder="例：180"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div&gt;&lt;label&gt;燃費（km/L）&lt;/label&gt;&lt;input id="economy" type="number" min="0" step="0.1" placeholder="例：15"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="field"&gt;&lt;label&gt;ガソリン単価（円/L）&lt;/label&gt;&lt;input id="gasPrice" type="number" min="0" placeholder="例：165"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div id="fuelManual" hidden&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="field"&gt;&lt;label&gt;燃料代（円）&lt;/label&gt;&lt;input id="fuelAmount" type="number" min="0" placeholder="例：3,000"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div class="field"&gt;&lt;label&gt;立替えた人&lt;/label&gt;&lt;select id="fuelPayer"&gt;&lt;/select&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/details&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">&lt;details class="card" id="tollSection"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;summary class="section-head"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;span class="left"&gt;&lt;strong&gt;② 高速道路料金&lt;/strong&gt;&lt;span class="total" id="tollHead"&gt;¥0&lt;/span&gt;&lt;/span&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;span class="arrow"&gt;⌃&lt;/span&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/summary&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;div class="section-body"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div class="field"&gt;&lt;a href="https://www.driveplaza.com/dp/SearchTop" target="_blank" rel="noopener"&gt;ドラぷらで料金を調べる ↗&lt;/a&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div id="tollList"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;button class="secondary small field" id="addToll"&gt;＋ 区間を追加&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;hr&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;h3&gt;深夜割引メモ&lt;/h3&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;p class="note"&gt;2027年2月4日開始予定の新制度を想定したメモ欄です。対象時間は22:00〜翌5:00。対象道路・走行距離などの条件により還元額が決まります。ここでは割引額を計算せず、旅行費用からも差し引きません。&lt;/p&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div class="field"&gt;&lt;label&gt;還元額などのメモ（任意）&lt;/label&gt;&lt;input id="refundMemo" placeholder="例：後日確認した還元額"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/details&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">&lt;details class="card" id="peopleSection"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;summary class="section-head"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;span class="left"&gt;&lt;strong&gt;③ 参加者・その他立替金&lt;/strong&gt;&lt;span class="total" id="peopleHead"&gt;3人&lt;/span&gt;&lt;/span&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;span class="arrow"&gt;⌃&lt;/span&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/summary&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;div class="section-body"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div id="peopleList"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;button class="secondary small field" id="addPerson"&gt;＋ 参加者を追加&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/details&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">&lt;details class="card" id="settleSection"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;summary class="section-head"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;span class="left"&gt;&lt;strong&gt;④ 精算結果&lt;/strong&gt;&lt;span class="total" id="settleHead"&gt;¥0&lt;/span&gt;&lt;/span&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;span class="arrow"&gt;⌃&lt;/span&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/summary&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;div class="section-body"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div class="result-total"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="muted"&gt;旅行費用合計&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;strong id="grandTotal"&gt;¥0&lt;/strong&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="muted" id="perPerson"&gt;1人あたり ¥0&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div id="balances"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;hr&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;h3&gt;送金・精算&lt;/h3&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div id="transfers"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;p class="note"&gt;PayPayボタンはアプリを開くための操作です。送金先や金額の入力、送金完了は自動では行いません。&lt;/p&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div class="actions"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;button id="copyResult"&gt;LINE共有用にコピー&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;button class="secondary" id="resetAll"&gt;入力をリセット&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/details&gt;</span></p>
-<p class="p1"><span class="s1">&lt;p class="note"&gt;入力内容はこのブラウザ内に保存されます。別の端末やブラウザとは共有されません。&lt;/p&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/div&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">&lt;script&gt;</span></p>
-<p class="p1"><span class="s1">const $ = id =&gt; document.getElementById(id);</span></p>
-<p class="p1"><span class="s1">const yen = n =&gt; "¥" + Math.round(n || 0).toLocaleString("ja-JP");</span></p>
-<p class="p1"><span class="s1">const uid = () =&gt; Math.random().toString(36).slice(2,10);</span></p>
-<p class="p1"><span class="s1">let people = [</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>{id:uid(),name:"A",amount:"",memo:""},</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>{id:uid(),name:"B",amount:"",memo:""},</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>{id:uid(),name:"C",amount:"",memo:""}</span></p>
-<p class="p1"><span class="s1">];</span></p>
-<p class="p1"><span class="s1">let tolls = [{id:uid(),amount:"",from:"",to:"",vehicle:"普通車",etc:"ETC2.0",night:"昼間",payer:""}];</span></p>
-<p class="p1"><span class="s1">let fuelMode="auto";</span></p>
-<p class="p1"><span class="s1">let lastText="";</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">function num(v){return Math.max(0,Number(v)||0)}</span></p>
-<p class="p1"><span class="s1">function totalFuel(){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(fuelMode==="manual") return num($("fuelAmount").value);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const d=num($("distance").value),e=num($("economy").value),p=num($("gasPrice").value);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>return e&gt;0?Math.round(d/e*p):0;</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">function totalToll(){return tolls.reduce((s,t)=&gt;s+num(t.amount),0)}</span></p>
-<p class="p1"><span class="s1">function totalAdvance(p){return num(p.amount)}</span></p>
-<p class="p1"><span class="s1">function esc(s){return String(s).replace(/[&amp;&lt;&gt;"']/g,c=&gt;({"&amp;":"&amp;amp;","&lt;":"&amp;lt;","&gt;":"&amp;gt;",'"':"&amp;quot;","'":"&amp;#39;"}[c]))}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">function renderPayers(){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const options=people.map(p=&gt;`&lt;option value="${p.id}"&gt;${esc(p.name)}&lt;/option&gt;`).join("");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>["fuelPayer"].forEach(id=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const old=$(id).value;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>$(id).innerHTML='&lt;option value=""&gt;選択してください&lt;/option&gt;'+options;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>if(people.some(p=&gt;p.id===old)) $(id).value=old;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>});</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>tolls.forEach(t=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>if(!people.some(p=&gt;p.id===t.payer)) t.payer=people[0]?.id||"";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>});</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">function renderPeople(){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>$("peopleList").innerHTML=people.map((p,i)=&gt;`</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div class="person"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="person-top"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;input data-name="${p.id}" value="${esc(p.name)}" aria-label="参加者名"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>${people.length&gt;1?`&lt;button class="danger small" data-delete="${p.id}"&gt;削除&lt;/button&gt;`:""}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="field"&gt;&lt;label&gt;その他立替金（円）&lt;/label&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;input type="number" min="0" placeholder="例：1,000" data-amount="${p.id}" value="${esc(p.amount)}"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="field"&gt;&lt;label&gt;内容メモ&lt;/label&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;input placeholder="例：エサ代・駐車場代" data-memo="${p.id}" value="${esc(p.memo)}"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/div&gt;`).join("");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>$("peopleHead").textContent=people.length+"人";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>renderPayers();</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">function renderTolls(){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>$("tollList").innerHTML=tolls.map((t,i)=&gt;`</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;details class="segment" open&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;summary&gt;区間 ${i+1}&lt;span&gt;${yen(num(t.amount))}&lt;/span&gt;&lt;/summary&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="field"&gt;&lt;label&gt;高速料金（円）&lt;/label&gt;&lt;input type="number" min="0" placeholder="例：1,500" data-toll-amount="${t.id}" value="${esc(t.amount)}"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="row field"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div&gt;&lt;label&gt;入口IC&lt;/label&gt;&lt;input data-toll-from="${t.id}" placeholder="例：武石" value="${esc(t.from)}"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div&gt;&lt;label&gt;出口IC&lt;/label&gt;&lt;input data-toll-to="${t.id}" placeholder="例：市原鶴舞" value="${esc(t.to)}"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="field"&gt;&lt;label&gt;車種&lt;/label&gt;&lt;div class="option-row"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>${["普通車","軽自動車等"].map(v=&gt;`&lt;button class="${t.vehicle===v?"active":""}" data-toll-choice="${t.id}" data-kind="vehicle" data-value="${v}"&gt;${v}&lt;/button&gt;`).join("")}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="field"&gt;&lt;label&gt;ETC区分&lt;/label&gt;&lt;div class="option-row"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>${["ETCなし","ETC","ETC2.0"].map(v=&gt;`&lt;button class="${t.etc===v?"active":""}" data-toll-choice="${t.id}" data-kind="etc" data-value="${v}"&gt;${v}&lt;/button&gt;`).join("")}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="field"&gt;&lt;label&gt;利用時間&lt;/label&gt;&lt;div class="option-row"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>${["昼間","夜間利用あり"].map(v=&gt;`&lt;button class="${t.night===v?"active":""}" data-toll-choice="${t.id}" data-kind="night" data-value="${v}"&gt;${v}&lt;/button&gt;`).join("")}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="field"&gt;&lt;label&gt;立替えた人&lt;/label&gt;&lt;select data-toll-payer="${t.id}"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;option value=""&gt;選択してください&lt;/option&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>${people.map(p=&gt;`&lt;option value="${p.id}" ${t.payer===p.id?"selected":""}&gt;${esc(p.name)}&lt;/option&gt;`).join("")}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/select&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;button class="danger small field" data-delete-toll="${t.id}"&gt;この区間を削除&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/details&gt;`).join("");</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">function addToll(){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>tolls.push({id:uid(),amount:"",from:"",to:"",vehicle:"普通車",etc:"ETC2.0",night:"昼間",payer:people[0]?.id||""});</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>renderTolls();calculate();</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">function calculate(){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const fuel=totalFuel(),toll=totalToll();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const advances=people.map(p=&gt;({id:p.id,name:p.name,amount:totalAdvance(p)}));</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(fuel&gt;0 &amp;&amp; $("fuelPayer").value){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const p=advances.find(x=&gt;x.id===$("fuelPayer").value);if(p)p.amount+=fuel;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>tolls.forEach(t=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const p=advances.find(x=&gt;x.id===t.payer);if(p)p.amount+=num(t.amount);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>});</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const total=advances.reduce((s,p)=&gt;s+p.amount,0);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const n=people.length;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const base=n?Math.floor(total/n):0,rem=n?total%n:0;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const shares=people.map((p,i)=&gt;base+(i&lt;rem?1:0));</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const net=advances.map((p,i)=&gt;({...p,share:shares[i],balance:p.amount-shares[i]}));</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>$("fuelHead").textContent=yen(fuel);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>$("tollHead").textContent=yen(toll);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>$("grandTotal").textContent=yen(total);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>$("settleHead").textContent=yen(total);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>$("perPerson").textContent=n?`1人あたり 約${yen(total/n)}（端数は調整）`:"参加者なし";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>$("balances").innerHTML=net.map(p=&gt;`</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div class="transfer"&gt;&lt;div class="transfer-main"&gt;${esc(p.name)}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;small&gt;立替 ${yen(p.amount)} ／ 負担 ${yen(p.share)}&lt;/small&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;strong style="color:${p.balance&gt;=0?"var(--green)":"var(--red)"}"&gt;${p.balance&gt;0?"+":""}${yen(p.balance)}&lt;/strong&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/div&gt;`).join("");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let debtors=net.filter(p=&gt;p.balance&lt;0).map(p=&gt;({id:p.id,name:p.name,left:-p.balance}));</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let creditors=net.filter(p=&gt;p.balance&gt;0).map(p=&gt;({id:p.id,name:p.name,left:p.balance}));</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let transfers=[];</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let i=0,j=0;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>while(i&lt;debtors.length &amp;&amp; j&lt;creditors.length){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const amount=Math.min(debtors[i].left,creditors[j].left);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>if(amount&gt;0) transfers.push({from:debtors[i].name,to:creditors[j].name,amount});</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>debtors[i].left-=amount;creditors[j].left-=amount;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>if(debtors[i].left===0)i++;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>if(creditors[j].left===0)j++;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>$("transfers").innerHTML=transfers.length?transfers.map((t,i)=&gt;`</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div class="transfer"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="transfer-main"&gt;${esc(t.from)} → ${esc(t.to)}&lt;small&gt;${yen(t.amount)}&lt;/small&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;button class="paypay" data-paypay="${i}"&gt;PayPay ↗&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/div&gt;`).join(""):'&lt;p class="muted"&gt;精算はありません。&lt;/p&gt;';</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>lastText=`🎣 釣り割り勘\n旅行費用合計：${yen(total)}\n${net.map(p=&gt;`${p.name}：立替 ${yen(p.amount)}／負担 ${yen(p.share)}／差額 ${p.balance&gt;0?"受取":"支払"} ${yen(Math.abs(p.balance))}`).join("\n")}\n\n送金\n${transfers.length?transfers.map(t=&gt;`${t.from} → ${t.to}：${yen(t.amount)}`).join("\n"):"精算なし"}`;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>save();</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">function save(){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const data={</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>people,tolls,fuelMode,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>fuel:{distance:$("distance").value,economy:$("economy").value,gasPrice:$("gasPrice").value,amount:$("fuelAmount").value,payer:$("fuelPayer").value},</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>refund:$("refundMemo").value</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>};</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>try{localStorage.setItem("fishingSplitApp",JSON.stringify(data))}catch(e){}</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">function load(){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>try{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const d=JSON.parse(localStorage.getItem("fishingSplitApp")||"null");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>if(!d)return;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>if(Array.isArray(d.people)&amp;&amp;d.people.length)people=d.people;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>if(Array.isArray(d.tolls))tolls=d.tolls;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>fuelMode=d.fuelMode||"auto";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>if(d.fuel){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>$("distance").value=d.fuel.distance||"";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>$("economy").value=d.fuel.economy||"";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>$("gasPrice").value=d.fuel.gasPrice||"";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>$("fuelAmount").value=d.fuel.amount||"";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>$("fuelPayer").dataset.saved=d.fuel.payer||"";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>$("refundMemo").value=d.refund||"";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}catch(e){}</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">function setFuelMode(mode){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>fuelMode=mode;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>$("fuelAuto").hidden=mode!=="auto";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>$("fuelManual").hidden=mode!=="manual";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>document.querySelectorAll("[data-fuel-mode]").forEach(b=&gt;b.classList.toggle("active",b.dataset.fuelMode===mode));</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>calculate();</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">$("peopleList").addEventListener("input",e=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const p=people.find(x=&gt;x.id===e.target.dataset.name||x.id===e.target.dataset.amount||x.id===e.target.dataset.memo);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(!p)return;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(e.target.dataset.name!==undefined)p.name=e.target.value;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(e.target.dataset.amount!==undefined)p.amount=e.target.value;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(e.target.dataset.memo!==undefined)p.memo=e.target.value;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>renderPayers();calculate();</span></p>
-<p class="p1"><span class="s1">});</span></p>
-<p class="p1"><span class="s1">$("peopleList").addEventListener("focusout",e=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const id=e.target.dataset.name;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(!id)return;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const p=people.find(x=&gt;x.id===id);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(p&amp;&amp;!p.name.trim()){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const index=people.indexOf(p);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>p.name=String.fromCharCode(65+index);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>renderPeople();calculate();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}</span></p>
-<p class="p1"><span class="s1">});</span></p>
-<p class="p1"><span class="s1">$("peopleList").addEventListener("click",e=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const id=e.target.dataset.delete;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(!id)return;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>people=people.filter(p=&gt;p.id!==id);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(!people.length)people.push({id:uid(),name:"A",amount:"",memo:""});</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>renderPeople();renderTolls();calculate();</span></p>
-<p class="p1"><span class="s1">});</span></p>
-<p class="p1"><span class="s1">$("addPerson").onclick=()=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let name=String.fromCharCode(65+people.length);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(people.length&gt;=26)name="参加者"+(people.length+1);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>people.push({id:uid(),name,amount:"",memo:""});</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>renderPeople();renderTolls();calculate();</span></p>
-<p class="p1"><span class="s1">};</span></p>
-<p class="p1"><span class="s1">$("tollList").addEventListener("input",e=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const t=tolls.find(x=&gt;x.id===e.target.dataset.tollAmount||x.id===e.target.dataset.tollFrom||x.id===e.target.dataset.tollTo);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(!t)return;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(e.target.dataset.tollAmount!==undefined)t.amount=e.target.value;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(e.target.dataset.tollFrom!==undefined)t.from=e.target.value;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(e.target.dataset.tollTo!==undefined)t.to=e.target.value;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>calculate();</span></p>
-<p class="p1"><span class="s1">});</span></p>
-<p class="p1"><span class="s1">$("tollList").addEventListener("change",e=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const t=tolls.find(x=&gt;x.id===e.target.dataset.tollPayer);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(t){t.payer=e.target.value;calculate()}</span></p>
-<p class="p1"><span class="s1">});</span></p>
-<p class="p1"><span class="s1">$("tollList").addEventListener("click",e=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const id=e.target.dataset.deleteToll;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(id){tolls=tolls.filter(t=&gt;t.id!==id);renderTolls();calculate();return}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const t=tolls.find(x=&gt;x.id===e.target.dataset.tollChoice);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(t){t[e.target.dataset.kind]=e.target.dataset.value;renderTolls();calculate()}</span></p>
-<p class="p1"><span class="s1">});</span></p>
-<p class="p1"><span class="s1">$("addToll").onclick=addToll;</span></p>
-<p class="p1"><span class="s1">$("fuelPayer").onchange=calculate;</span></p>
-<p class="p1"><span class="s1">document.querySelectorAll("[data-fuel-mode]").forEach(b=&gt;b.onclick=()=&gt;setFuelMode(b.dataset.fuelMode));</span></p>
-<p class="p1"><span class="s1">["distance","economy","gasPrice","fuelAmount","refundMemo"].forEach(id=&gt;$(id).addEventListener("input",calculate));</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">$("copyResult").onclick=async()=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>try{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>await navigator.clipboard.writeText(lastText);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>$("copyResult").textContent="コピーしました！";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>setTimeout(()=&gt;$("copyResult").textContent="LINE共有用にコピー",1800);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}catch(e){alert("コピーできませんでした。ブラウザの権限を確認してください。")}</span></p>
-<p class="p1"><span class="s1">};</span></p>
-<p class="p1"><span class="s1">$("resetAll").onclick=()=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(!confirm("入力内容をすべてリセットしますか？"))return;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>localStorage.removeItem("fishingSplitApp");location.reload();</span></p>
-<p class="p1"><span class="s1">};</span></p>
-<p class="p1"><span class="s1">$("transfers").addEventListener("click",e=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(e.target.dataset.paypay!==undefined){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>window.location.href="paypay://";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}</span></p>
-<p class="p1"><span class="s1">});</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">const media=window.matchMedia("(prefers-color-scheme: dark)");</span></p>
-<p class="p1"><span class="s1">function applyTheme(mode){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const actual=mode==="auto"?(media.matches?"dark":"light"):mode;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>document.documentElement.dataset.theme=actual;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>document.querySelector('meta[name="theme-color"]').content=actual==="dark"?"#10151d":"#ffffff";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>localStorage.setItem("fishingTheme",mode);</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">$("themeAuto").onclick=()=&gt;applyTheme("auto");</span></p>
-<p class="p1"><span class="s1">$("themeLight").onclick=()=&gt;applyTheme("light");</span></p>
-<p class="p1"><span class="s1">$("themeDark").onclick=()=&gt;applyTheme("dark");</span></p>
-<p class="p1"><span class="s1">media.addEventListener?.("change",()=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if((localStorage.getItem("fishingTheme")||"auto")==="auto")applyTheme("auto");</span></p>
-<p class="p1"><span class="s1">});</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">load();</span></p>
-<p class="p1"><span class="s1">renderPeople();</span></p>
-<p class="p1"><span class="s1">renderTolls();</span></p>
-<p class="p1"><span class="s1">if($("fuelPayer").dataset.saved) $("fuelPayer").value=$("fuelPayer").dataset.saved;</span></p>
-<p class="p1"><span class="s1">setFuelMode(fuelMode);</span></p>
-<p class="p1"><span class="s1">applyTheme(localStorage.getItem("fishingTheme")||"auto");</span></p>
-<p class="p1"><span class="s1">document.querySelectorAll("details").forEach(d=&gt;d.open=false);</span></p>
-<p class="p1"><span class="s1">calculate();</span></p>
-<p class="p1"><span class="s1">&lt;/script&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/body&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/html&gt;</span></p>
+<div class="app">
+<header>
+  <h1>🎣 釣り割り勘計算</h1>
+  <div class="theme-tools">
+    <button class="secondary" id="themeAuto">自動</button>
+    <button class="secondary" id="themeLight">☀</button>
+    <button class="secondary" id="themeDark">☾</button>
+  </div>
+</header>
+
+<details class="card" id="fuelSection">
+  <summary class="section-head">
+    <span class="left"><strong>① 燃料代</strong><span class="total" id="fuelHead">¥0</span></span>
+    <span class="arrow">⌃</span>
+  </summary>
+  <div class="section-body">
+    <div class="option-row field">
+      <button type="button" class="active" data-fuel-mode="auto">自動計算</button>
+      <button type="button" data-fuel-mode="manual">金額を手入力</button>
+    </div>
+    <div id="fuelAuto">
+      <div class="row field">
+        <div><label>走行距離（km）</label><input id="distance" type="number" min="0" placeholder="例：180"></div>
+        <div><label>燃費（km/L）</label><input id="economy" type="number" min="0" step="0.1" placeholder="例：15"></div>
+      </div>
+      <div class="field"><label>ガソリン単価（円/L）</label><input id="gasPrice" type="number" min="0" placeholder="例：165"></div>
+    </div>
+    <div id="fuelManual" hidden>
+      <div class="field"><label>燃料代（円）</label><input id="fuelAmount" type="number" min="0" placeholder="例：3,000"></div>
+    </div>
+    <div class="field"><label>立替えた人</label><select id="fuelPayer"></select></div>
+  </div>
+</details>
+
+<details class="card" id="tollSection">
+  <summary class="section-head">
+    <span class="left"><strong>② 高速道路料金</strong><span class="total" id="tollHead">¥0</span></span>
+    <span class="arrow">⌃</span>
+  </summary>
+  <div class="section-body">
+    <div class="field"><a href="https://www.driveplaza.com/dp/SearchTop" target="_blank" rel="noopener">ドラぷらで料金を調べる ↗</a></div>
+    <div id="tollList"></div>
+    <button class="secondary small field" id="addToll">＋ 区間を追加</button>
+    <hr>
+    <h3>深夜割引メモ</h3>
+    <p class="note">2027年2月4日開始予定の新制度を想定したメモ欄です。対象時間は22:00〜翌5:00。対象道路・走行距離などの条件により還元額が決まります。ここでは割引額を計算せず、旅行費用からも差し引きません。</p>
+    <div class="field"><label>還元額などのメモ（任意）</label><input id="refundMemo" placeholder="例：後日確認した還元額"></div>
+  </div>
+</details>
+
+<details class="card" id="peopleSection">
+  <summary class="section-head">
+    <span class="left"><strong>③ 参加者・その他立替金</strong><span class="total" id="peopleHead">3人</span></span>
+    <span class="arrow">⌃</span>
+  </summary>
+  <div class="section-body">
+    <div id="peopleList"></div>
+    <button class="secondary small field" id="addPerson">＋ 参加者を追加</button>
+  </div>
+</details>
+
+<details class="card" id="settleSection">
+  <summary class="section-head">
+    <span class="left"><strong>④ 精算結果</strong><span class="total" id="settleHead">¥0</span></span>
+    <span class="arrow">⌃</span>
+  </summary>
+  <div class="section-body">
+    <div class="result-total">
+      <div class="muted">旅行費用合計</div>
+      <strong id="grandTotal">¥0</strong>
+      <div class="muted" id="perPerson">1人あたり ¥0</div>
+    </div>
+    <div id="balances"></div>
+    <hr>
+    <h3>送金・精算</h3>
+    <div id="transfers"></div>
+    <p class="note">PayPayボタンはアプリを開くための操作です。送金先や金額の入力、送金完了は自動では行いません。</p>
+    <div class="actions">
+      <button id="copyResult">LINE共有用にコピー</button>
+      <button class="secondary" id="resetAll">入力をリセット</button>
+    </div>
+  </div>
+</details>
+<p class="note">入力内容はこのブラウザ内に保存されます。別の端末やブラウザとは共有されません。</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const yen = n => "¥" + Math.round(n || 0).toLocaleString("ja-JP");
+const uid = () => Math.random().toString(36).slice(2,10);
+let people = [
+  {id:uid(),name:"A",amount:"",memo:""},
+  {id:uid(),name:"B",amount:"",memo:""},
+  {id:uid(),name:"C",amount:"",memo:""}
+];
+let tolls = [{id:uid(),amount:"",from:"",to:"",vehicle:"普通車",etc:"ETC2.0",night:"昼間",payer:""}];
+let fuelMode="auto";
+let lastText="";
+
+function num(v){return Math.max(0,Number(v)||0)}
+function totalFuel(){
+  if(fuelMode==="manual") return num($("fuelAmount").value);
+  const d=num($("distance").value),e=num($("economy").value),p=num($("gasPrice").value);
+  return e>0?Math.round(d/e*p):0;
+}
+function totalToll(){return tolls.reduce((s,t)=>s+num(t.amount),0)}
+function totalAdvance(p){return num(p.amount)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function renderPayers(){
+  const options=people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+  ["fuelPayer"].forEach(id=>{
+    const old=$(id).value;
+    $(id).innerHTML='<option value="">選択してください</option>'+options;
+    if(people.some(p=>p.id===old)) $(id).value=old;
+  });
+  tolls.forEach(t=>{
+    if(!people.some(p=>p.id===t.payer)) t.payer=people[0]?.id||"";
+  });
+}
+function renderPeople(){
+  $("peopleList").innerHTML=people.map((p,i)=>`
+    <div class="person">
+      <div class="person-top">
+        <input data-name="${p.id}" value="${esc(p.name)}" aria-label="参加者名">
+        ${people.length>1?`<button class="danger small" data-delete="${p.id}">削除</button>`:""}
+      </div>
+      <div class="field"><label>その他立替金（円）</label>
+        <input type="number" min="0" placeholder="例：1,000" data-amount="${p.id}" value="${esc(p.amount)}">
+      </div>
+      <div class="field"><label>内容メモ</label>
+        <input placeholder="例：エサ代・駐車場代" data-memo="${p.id}" value="${esc(p.memo)}">
+      </div>
+    </div>`).join("");
+  $("peopleHead").textContent=people.length+"人";
+  renderPayers();
+}
+function renderTolls(){
+  $("tollList").innerHTML=tolls.map((t,i)=>`
+    <details class="segment" open>
+      <summary>区間 ${i+1}<span>${yen(num(t.amount))}</span></summary>
+      <div class="field"><label>高速料金（円）</label><input type="number" min="0" placeholder="例：1,500" data-toll-amount="${t.id}" value="${esc(t.amount)}"></div>
+      <div class="row field">
+        <div><label>入口IC</label><input data-toll-from="${t.id}" placeholder="例：武石" value="${esc(t.from)}"></div>
+        <div><label>出口IC</label><input data-toll-to="${t.id}" placeholder="例：市原鶴舞" value="${esc(t.to)}"></div>
+      </div>
+      <div class="field"><label>車種</label><div class="option-row">
+        ${["普通車","軽自動車等"].map(v=>`<button class="${t.vehicle===v?"active":""}" data-toll-choice="${t.id}" data-kind="vehicle" data-value="${v}">${v}</button>`).join("")}
+      </div></div>
+      <div class="field"><label>ETC区分</label><div class="option-row">
+        ${["ETCなし","ETC","ETC2.0"].map(v=>`<button class="${t.etc===v?"active":""}" data-toll-choice="${t.id}" data-kind="etc" data-value="${v}">${v}</button>`).join("")}
+      </div></div>
+      <div class="field"><label>利用時間</label><div class="option-row">
+        ${["昼間","夜間利用あり"].map(v=>`<button class="${t.night===v?"active":""}" data-toll-choice="${t.id}" data-kind="night" data-value="${v}">${v}</button>`).join("")}
+      </div></div>
+      <div class="field"><label>立替えた人</label><select data-toll-payer="${t.id}">
+        <option value="">選択してください</option>
+        ${people.map(p=>`<option value="${p.id}" ${t.payer===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}
+      </select></div>
+      <button class="danger small field" data-delete-toll="${t.id}">この区間を削除</button>
+    </details>`).join("");
+}
+function addToll(){
+  tolls.push({id:uid(),amount:"",from:"",to:"",vehicle:"普通車",etc:"ETC2.0",night:"昼間",payer:people[0]?.id||""});
+  renderTolls();calculate();
+}
+function calculate(){
+  const fuel=totalFuel(),toll=totalToll();
+  const advances=people.map(p=>({id:p.id,name:p.name,amount:totalAdvance(p)}));
+  if(fuel>0 && $("fuelPayer").value){
+    const p=advances.find(x=>x.id===$("fuelPayer").value);if(p)p.amount+=fuel;
+  }
+  tolls.forEach(t=>{
+    const p=advances.find(x=>x.id===t.payer);if(p)p.amount+=num(t.amount);
+  });
+  const total=advances.reduce((s,p)=>s+p.amount,0);
+  const n=people.length;
+  const base=n?Math.floor(total/n):0,rem=n?total%n:0;
+  const shares=people.map((p,i)=>base+(i<rem?1:0));
+  const net=advances.map((p,i)=>({...p,share:shares[i],balance:p.amount-shares[i]}));
+  $("fuelHead").textContent=yen(fuel);
+  $("tollHead").textContent=yen(toll);
+  $("grandTotal").textContent=yen(total);
+  $("settleHead").textContent=yen(total);
+  $("perPerson").textContent=n?`1人あたり 約${yen(total/n)}（端数は調整）`:"参加者なし";
+  $("balances").innerHTML=net.map(p=>`
+    <div class="transfer"><div class="transfer-main">${esc(p.name)}
+      <small>立替 ${yen(p.amount)} ／ 負担 ${yen(p.share)}</small></div>
+      <strong style="color:${p.balance>=0?"var(--green)":"var(--red)"}">${p.balance>0?"+":""}${yen(p.balance)}</strong>
+    </div>`).join("");
+  let debtors=net.filter(p=>p.balance<0).map(p=>({id:p.id,name:p.name,left:-p.balance}));
+  let creditors=net.filter(p=>p.balance>0).map(p=>({id:p.id,name:p.name,left:p.balance}));
+  let transfers=[];
+  let i=0,j=0;
+  while(i<debtors.length && j<creditors.length){
+    const amount=Math.min(debtors[i].left,creditors[j].left);
+    if(amount>0) transfers.push({from:debtors[i].name,to:creditors[j].name,amount});
+    debtors[i].left-=amount;creditors[j].left-=amount;
+    if(debtors[i].left===0)i++;
+    if(creditors[j].left===0)j++;
+  }
+  $("transfers").innerHTML=transfers.length?transfers.map((t,i)=>`
+    <div class="transfer">
+      <div class="transfer-main">${esc(t.from)} → ${esc(t.to)}<small>${yen(t.amount)}</small></div>
+      <button class="paypay" data-paypay="${i}">PayPay ↗</button>
+    </div>`).join(""):'<p class="muted">精算はありません。</p>';
+  lastText=`🎣 釣り割り勘\n旅行費用合計：${yen(total)}\n${net.map(p=>`${p.name}：立替 ${yen(p.amount)}／負担 ${yen(p.share)}／差額 ${p.balance>0?"受取":"支払"} ${yen(Math.abs(p.balance))}`).join("\n")}\n\n送金\n${transfers.length?transfers.map(t=>`${t.from} → ${t.to}：${yen(t.amount)}`).join("\n"):"精算なし"}`;
+  save();
+}
+function save(){
+  const data={
+    people,tolls,fuelMode,
+    fuel:{distance:$("distance").value,economy:$("economy").value,gasPrice:$("gasPrice").value,amount:$("fuelAmount").value,payer:$("fuelPayer").value},
+    refund:$("refundMemo").value
+  };
+  try{localStorage.setItem("fishingSplitApp",JSON.stringify(data))}catch(e){}
+}
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem("fishingSplitApp")||"null");
+    if(!d)return;
+    if(Array.isArray(d.people)&&d.people.length)people=d.people;
+    if(Array.isArray(d.tolls))tolls=d.tolls;
+    fuelMode=d.fuelMode||"auto";
+    if(d.fuel){
+      $("distance").value=d.fuel.distance||"";
+      $("economy").value=d.fuel.economy||"";
+      $("gasPrice").value=d.fuel.gasPrice||"";
+      $("fuelAmount").value=d.fuel.amount||"";
+      $("fuelPayer").dataset.saved=d.fuel.payer||"";
+    }
+    $("refundMemo").value=d.refund||"";
+  }catch(e){}
+}
+function setFuelMode(mode){
+  fuelMode=mode;
+  $("fuelAuto").hidden=mode!=="auto";
+  $("fuelManual").hidden=mode!=="manual";
+  document.querySelectorAll("[data-fuel-mode]").forEach(b=>b.classList.toggle("active",b.dataset.fuelMode===mode));
+  calculate();
+}
+
+$("peopleList").addEventListener("input",e=>{
+  const p=people.find(x=>x.id===e.target.dataset.name||x.id===e.target.dataset.amount||x.id===e.target.dataset.memo);
+  if(!p)return;
+  if(e.target.dataset.name!==undefined)p.name=e.target.value;
+  if(e.target.dataset.amount!==undefined)p.amount=e.target.value;
+  if(e.target.dataset.memo!==undefined)p.memo=e.target.value;
+  renderPayers();calculate();
+});
+$("peopleList").addEventListener("focusout",e=>{
+  const id=e.target.dataset.name;
+  if(!id)return;
+  const p=people.find(x=>x.id===id);
+  if(p&&!p.name.trim()){
+    const index=people.indexOf(p);
+    p.name=String.fromCharCode(65+index);
+    renderPeople();calculate();
+  }
+});
+$("peopleList").addEventListener("click",e=>{
+  const id=e.target.dataset.delete;
+  if(!id)return;
+  people=people.filter(p=>p.id!==id);
+  if(!people.length)people.push({id:uid(),name:"A",amount:"",memo:""});
+  renderPeople();renderTolls();calculate();
+});
+$("addPerson").onclick=()=>{
+  let name=String.fromCharCode(65+people.length);
+  if(people.length>=26)name="参加者"+(people.length+1);
+  people.push({id:uid(),name,amount:"",memo:""});
+  renderPeople();renderTolls();calculate();
+};
+$("tollList").addEventListener("input",e=>{
+  const t=tolls.find(x=>x.id===e.target.dataset.tollAmount||x.id===e.target.dataset.tollFrom||x.id===e.target.dataset.tollTo);
+  if(!t)return;
+  if(e.target.dataset.tollAmount!==undefined)t.amount=e.target.value;
+  if(e.target.dataset.tollFrom!==undefined)t.from=e.target.value;
+  if(e.target.dataset.tollTo!==undefined)t.to=e.target.value;
+  calculate();
+});
+$("tollList").addEventListener("change",e=>{
+  const t=tolls.find(x=>x.id===e.target.dataset.tollPayer);
+  if(t){t.payer=e.target.value;calculate()}
+});
+$("tollList").addEventListener("click",e=>{
+  const id=e.target.dataset.deleteToll;
+  if(id){tolls=tolls.filter(t=>t.id!==id);renderTolls();calculate();return}
+  const t=tolls.find(x=>x.id===e.target.dataset.tollChoice);
+  if(t){t[e.target.dataset.kind]=e.target.dataset.value;renderTolls();calculate()}
+});
+$("addToll").onclick=addToll;
+$("fuelPayer").onchange=calculate;
+document.querySelectorAll("[data-fuel-mode]").forEach(b=>b.onclick=()=>setFuelMode(b.dataset.fuelMode));
+["distance","economy","gasPrice","fuelAmount","refundMemo"].forEach(id=>$(id).addEventListener("input",calculate));
+
+$("copyResult").onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(lastText);
+    $("copyResult").textContent="コピーしました！";
+    setTimeout(()=>$("copyResult").textContent="LINE共有用にコピー",1800);
+  }catch(e){alert("コピーできませんでした。ブラウザの権限を確認してください。")}
+};
+$("resetAll").onclick=()=>{
+  if(!confirm("入力内容をすべてリセットしますか？"))return;
+  localStorage.removeItem("fishingSplitApp");location.reload();
+};
+$("transfers").addEventListener("click",e=>{
+  if(e.target.dataset.paypay!==undefined){
+    window.location.href="paypay://";
+  }
+});
+
+const media=window.matchMedia("(prefers-color-scheme: dark)");
+function applyTheme(mode){
+  const actual=mode==="auto"?(media.matches?"dark":"light"):mode;
+  document.documentElement.dataset.theme=actual;
+  document.querySelector('meta[name="theme-color"]').content=actual==="dark"?"#10151d":"#ffffff";
+  localStorage.setItem("fishingTheme",mode);
+}
+$("themeAuto").onclick=()=>applyTheme("auto");
+$("themeLight").onclick=()=>applyTheme("light");
+$("themeDark").onclick=()=>applyTheme("dark");
+media.addEventListener?.("change",()=>{
+  if((localStorage.getItem("fishingTheme")||"auto")==="auto")applyTheme("auto");
+});
+
+load();
+renderPeople();
+renderTolls();
+if($("fuelPayer").dataset.saved) $("fuelPayer").value=$("fuelPayer").dataset.saved;
+setFuelMode(fuelMode);
+applyTheme(localStorage.getItem("fishingTheme")||"auto");
+document.querySelectorAll("details").forEach(d=>d.open=false);
+calculate();
+</script>
 </body>
 </html>
