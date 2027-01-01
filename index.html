@@ -34,7 +34,7 @@ button.primary,button.secondary,button.danger{border:0;border-radius:10px;paddin
 .person-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;font-weight:700;font-size:14px}
 .person-head input{max-width:65%;padding:8px 10px}
 .result{padding:13px;background:#f8fafc;border-radius:12px;margin-top:12px}.result strong{font-size:20px}.balance{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.balance:last-child{border:0}
-.payline{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.payline:last-child{border:0}.payline b{color:var(--blue)}.paypay-btn{border:1px solid #ddd;border-radius:8px;background:#fff;color:#222;padding:10px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.payline{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.payline:last-child{border:0}.payline b{color:var(--blue)}.action-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border-radius:10px;padding:10px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.paypay-btn{border:1px solid #ff0033;background:#ff0033;color:#fff}.share-btn{border:1px solid var(--blue);background:var(--blue2);color:var(--blue)}
 .small{font-size:12px;color:var(--muted)}.empty{color:var(--muted);font-size:13px;padding:8px 0}
 .copymsg{font-size:12px;color:var(--green);min-height:18px;margin-top:7px}
 @media(max-width:420px){.grid2,.person-grid{grid-template-columns:1fr 1fr}.segment-top{grid-template-columns:1fr 1fr}.section-head{padding:14px}.content{padding:0 13px 14px}}
@@ -51,6 +51,7 @@ html[data-theme="dark"] .mode{background:#111923}
 html[data-theme="dark"] .mode button{color:#a0adbd}
 html[data-theme="dark"] .mode button.active{background:#263b5c;color:#c5d8ff}
 html[data-theme="dark"] .secondary{background:#263241;color:#d7e0eb}
+html[data-theme="dark"] .share-btn{background:#263b5c;color:#c5d8ff;border-color:#83aaff}
 html[data-theme="dark"] .danger{background:#3c292c;color:var(--red)}
 html[data-theme="dark"] .result{background:#141d28}
 html[data-theme="dark"] .card{box-shadow:0 3px 12px #0003}
@@ -107,10 +108,10 @@ html[data-theme="dark"] .card{box-shadow:0 3px 12px #0003}
 </div>
 <h3 style="font-size:15px;margin:18px 0 5px">参加者ごとの精算</h3><div id="balances"></div>
 <h3 style="font-size:15px;margin:18px 0 5px">送金する金額</h3><div id="transfers"></div>
-<button type="button" class="paypay-btn" id="paypaySend" style="margin-top:12px;width:100%">PayPayで送る ↗</button>
-<button type="button" class="primary" id="copyResult" style="margin-top:14px;width:100%">精算結果をコピー（LINE共有用）</button><div class="copymsg" id="copyMsg" aria-live="polite"></div>
+<button type="button" class="action-btn paypay-btn" id="paypaySend" style="margin-top:12px">PayPayで送る</button>
+<button type="button" class="action-btn share-btn" id="shareResult" style="margin-top:10px">計算結果を共有</button><div class="copymsg" id="copyMsg" aria-live="polite"></div>
 </div></details>
-<p class="small" style="text-align:center">入力内容はこのブラウザ内で計算します。ページを閉じる前に精算結果をコピーしてください。</p>
+<p class="small" style="text-align:center">入力内容はこのブラウザ内で計算します。</p>
 </main>
 <script>
 (()=>{
@@ -187,7 +188,7 @@ $('tollSegments').addEventListener('input',e=>{const id=Number(e.target.dataset.
 $('tollSegments').addEventListener('change',e=>{if(e.target.classList.contains('toll-payer')){const t=tolls.find(x=>x.id===Number(e.target.dataset.id));if(t)t.payer=Number(e.target.value);recalc()}});
 $('tollSegments').addEventListener('toggle',e=>{if(e.target.matches('.segment-details')){const t=tolls.find(x=>x.id===Number(e.target.closest('[data-toll]')?.dataset.toll));if(t)t.open=e.target.open}},true);
 $('tollSegments').addEventListener('click',e=>{if(e.target.dataset.choice){const t=tolls.find(x=>x.id===Number(e.target.dataset.id));if(t){t[e.target.dataset.choice]=e.target.dataset.value;renderTolls()}}if(e.target.dataset.deleteToll){tolls=tolls.filter(t=>t.id!==Number(e.target.dataset.deleteToll));renderTolls()}});
-$('copyResult').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.settlementText);$('copyMsg').textContent='コピーしました。LINEに貼り付けて共有できます。'}catch(e){$('copyMsg').textContent='コピーできませんでした。ブラウザの権限を確認してください。'}});
+$('shareResult').addEventListener('click',async()=>{const text=window.settlementText;try{if(navigator.share){await navigator.share({title:'釣り遠征 精算結果',text});$('copyMsg').textContent='共有メニューを開きました。'}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);$('copyMsg').textContent='この端末では共有メニューが使えないため、計算結果をコピーしました。'}else{$('copyMsg').textContent='共有できませんでした。ブラウザの共有・コピー機能をご確認ください。'}}catch(e){if(e.name==='AbortError')$('copyMsg').textContent='共有をキャンセルしました。';else $('copyMsg').textContent='共有できませんでした。ブラウザの権限を確認してください。'}});
 $('paypaySend').addEventListener('click',()=>{window.location.href='paypay://';});
 const themeMedia=window.matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(mode){const actual=mode==='auto'?(themeMedia.matches?'dark':'light'):mode;document.documentElement.dataset.theme=actual;document.querySelectorAll('[data-theme-choice]').forEach(b=>b.classList.toggle('active',b.dataset.themeChoice===mode));try{localStorage.setItem('fishing-split-theme',mode)}catch(e){}}
